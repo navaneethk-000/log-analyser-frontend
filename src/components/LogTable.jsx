@@ -7,6 +7,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TablePagination from '@mui/material/TablePagination';
 import TableRow from '@mui/material/TableRow';
+import axios from 'axios';
 
 const columns = [
     { id: 'timestamps', label: 'Timestamps', minWidth: 170 },
@@ -53,8 +54,12 @@ const rows = [
 ];
 
 export default function StickyHeadTable() {
+    const [logData, setLogData] = React.useState([]);
     const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
+
+    console.log("logData : ", logData);
+
 
     const handleChangePage = (event, newPage) => {
         setPage(newPage);
@@ -64,6 +69,29 @@ export default function StickyHeadTable() {
         setRowsPerPage(+event.target.value);
         setPage(0);
     };
+
+    const fetchLogData = () => {
+        axios.get('http://localhost:8080/', {
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+            .then(function (response) {
+                // handle success
+                console.log(response);
+                setLogData(response.data)
+            })
+            .catch(function (error) {
+                // handle error
+                console.log(error);
+            })
+            .finally(function () {
+                // always executed
+            });
+    }
+    React.useEffect(() => {
+        fetchLogData();
+    }, [])
 
     return (
         <Paper sx={{ width: '100%', overflow: 'hidden' }}>

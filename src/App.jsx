@@ -2,8 +2,6 @@ import { Button } from '@mui/material'
 import './App.css'
 import InputFilelds from './components/InputFilelds'
 import LogTable from './components/LogTable'
-import { useEffect } from 'react';
-
 function App() {
   const a = 10;
 

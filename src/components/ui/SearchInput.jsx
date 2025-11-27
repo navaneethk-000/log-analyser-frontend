@@ -6,14 +6,14 @@ const filterOptions = createFilterOptions({
     stringify: (option) => option.title,
 });
 
-export default function Filter({ label, options }) {
+export default function SearchInput({ label, options }) {
     return (
         <Autocomplete
             className='border-gray-200 shadow-sm'
-            options={options}
+            // options={options}
             getOptionLabel={(option) => option.title}
             filterOptions={filterOptions}
-            sx={{ width: 300 }}
+            sx={{ width: 200 }}
             renderInput={(params) => <TextField {...params} label={label} />}
         />
     );

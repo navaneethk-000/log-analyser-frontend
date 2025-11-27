@@ -24,14 +24,17 @@ const columns = [
 export default function StickyHeadTable() {
     // const [logData, setLogData] = React.useState(null);
     const [page, setPage] = React.useState(0);
+    console.log("page: ", page)
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
-    const [pageSize, setPageSize] = React.useState(100);
+    console.log("pageSize: ", rowsPerPage);
+
+    // const [pageSize, setPageSize] = React.useState(100);
     const [total, setTotal] = React.useState(0)
 
     const logsData = useSelector((state) => state?.logs?.logs);
     const dispatch = useDispatch();
 
-    console.log("Logs Data : ");
+    console.log("Logs Data : ", logsData);
 
     const handleChangePage = (event, newPage) => {
         setPage(newPage);
@@ -45,14 +48,18 @@ export default function StickyHeadTable() {
     const fetchLogData = () => {
         dispatch(setLogs(null))
         axios
-            .post("http://localhost:8080/filter", {
-                // headers: {
-                //     "Content-Type": "application/json",
-                // },
-                params: { page, pageSize }
+            .post("http://localhost:8080/filter", {}, {
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                params: {
+                    page: page,
+                    pageSize: rowsPerPage,
+                }
             })
             .then(function (response) {
-                console.log(response);
+
+                console.log("RESSS", response);
                 const rows = response.data.entries.map((e) => ({
                     id: e.ID ?? e.id,
                     timestamp: e.TimeStamp ?? e.timestamp,
@@ -64,6 +71,7 @@ export default function StickyHeadTable() {
                 }));
 
                 dispatch(setLogs(rows))
+                setTotal(response.data.total_count)
             })
             .catch(function (error) {
                 console.log(error);
@@ -71,14 +79,17 @@ export default function StickyHeadTable() {
             .finally(function () { });
     };
     React.useEffect(() => {
+        fetchLogData();
 
-        if (!logsData?.length) {
+        // if (!logsData?.length) {
 
-            fetchLogData();
-        }
-    }, [page, pageSize])
+        //     fetchLogData();
+        // }
+    }, [page, rowsPerPage])
+    // console.log("PAGE :   >>>>>>", rowsPerPage);
 
     return (
+
         <Paper sx={{ width: '100%', overflow: 'hidden' }}>
             <TableContainer sx={{
                 maxHeight: 440,
@@ -99,7 +110,9 @@ export default function StickyHeadTable() {
                     </TableHead>
 
                     <TableBody>
+
                         {
+
                             logsData === null
                                 ?
                                 Array.from({ length: rowsPerPage }).map((_, i) => (
@@ -115,7 +128,7 @@ export default function StickyHeadTable() {
                                 ))
                                 :
                                 logsData
-                                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                                    // .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                                     .map((row, index) => (
                                         <TableRow hover tabIndex={-1} key={index}>
                                             {columns.map((column) => (
@@ -133,7 +146,7 @@ export default function StickyHeadTable() {
             <TablePagination
                 rowsPerPageOptions={[10, 25, 100]}
                 component="div"
-                count={logsData?.length}
+                count={total}
                 rowsPerPage={rowsPerPage}
                 page={page}
                 onPageChange={handleChangePage}

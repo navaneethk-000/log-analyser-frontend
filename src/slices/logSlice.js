@@ -11,7 +11,12 @@ export const logSlice = createSlice({
         setLogs: (state, action) => {
             console.log(action, "action")
             state.logs = action.payload
-        }
+        },
+        setFilter: (state, action) => {
+            console.log(action, "this is action for filter");
+            state.filters = action.payload;
+        },
+
     }
 })
 

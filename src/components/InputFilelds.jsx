@@ -4,7 +4,7 @@ import { Button, TextField } from '@mui/material';
 import axios from 'axios';
 import { useDispatch } from 'react-redux';
 import { setLogs } from '../slices/logSlice';
-import SearchInput from './ui/SearchInput';
+
 function InputFields() {
 
     const dispatch = useDispatch();
@@ -18,30 +18,11 @@ function InputFields() {
     const [timestamp, setTimestamp] = useState("");
     const [requestid, setRequestId] = useState("");
     const [host, setHost] = useState([]);
-    // const [timestamp, setTimestamp] = useState([])
-    // const [requestid, setRequestId] = useState([])
 
     const levels = ["ERROR", "WARN", "INFO", "DEBUG"];
     const components = ["auth", "api-server", "cache", "database", "worker"];
     const hosts = ["web01", "web02", "db01", "cache01", "worker01"];
 
-    // const timestampOptions = [
-    //     "2025-11-16 18:59:33.174",
-    //     "2025-11-16 18:59:33.175",
-    //     "2025-11-16 18:59:33.173",
-    //     "2025-11-16 18:59:33.174",
-    //     "2025-11-16 18:59:33.175",
-    //     "2025-11-16 18:59:33.173",
-    // ]
-
-    // const requestIdOptions = [
-    //     "req-0beix4-2048",
-    //     "req-0beix4-2048",
-    //     "req-0beix4-2048",
-    //     "req-0beix4-2048",
-    //     "req-0beix4-2048",
-    //     "req-0beix4-2048",
-    // ]
     const makeArrayFromInput = (str) => {
         if (!str) return [];
         return str.split(',').map(s => s.trim()).filter(Boolean);
@@ -85,33 +66,9 @@ function InputFields() {
 
     return (
         <div className='flex gap-2 flex-col items-center mt-2'>
-
-            {/* <div className='flex gap-5'>
-                <SearchInput
-                    label="Timestamp"
-                    value={timestamp}
-                    options={timestampOptions.map(i => ({ title: i }))}
-                    onChange={(e) => setTimestamp(e.target.value)}
-                />
-
-                <SearchInput
-                    label="Request ID"
-                    value={requestid}
-                    options={requestIdOptions.map(i => ({ title: i }))}
-                    onChange={(e) => setRequestId(e.target.value)}
-
-                />
-            </div> */}
-
-            {/* <MultiSelect
-                options={timestampOptions.map(i => ({ title: i }))}
-                label="Timestamp"
-                value={timestamp}
-                onChange={(e) => setTimestamp(e.target.value)}
-            /> */}
             <div className='flex flex-col gap-5 md:flex-row'>
 
-                <TextField
+                {/* <TextField
                     id="filled-search"
                     label="Timestamp"
                     type="search"
@@ -120,7 +77,30 @@ function InputFields() {
                     value={timestamp}
                     onChange={(e) => setTimestamp(e.target.value)}
 
-                />
+                /> */}
+                <div className='flex flex-col gap-5 border'>
+                    <TextField
+                        id="filled-search"
+                        label="Start time"
+                        type="search"
+                        variant="filled"
+                        className='bg-white'
+                        value={timestamp}
+                        onChange={(e) => setTimestamp(e.target.value)}
+
+                    />
+                    <TextField
+                        id="filled-search"
+                        label="End time"
+                        type="search"
+                        variant="filled"
+                        className='bg-white'
+                        value={timestamp}
+                        onChange={(e) => setTimestamp(e.target.value)}
+
+                    />
+
+                </div>
                 <TextField
                     id="filled-search"
                     label="Request Id"

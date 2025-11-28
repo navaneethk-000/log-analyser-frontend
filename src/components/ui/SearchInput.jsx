@@ -10,7 +10,6 @@ export default function SearchInput({ label, options }) {
     return (
         <Autocomplete
             className='border-gray-200 shadow-sm'
-            // options={options}
             getOptionLabel={(option) => option.title}
             filterOptions={filterOptions}
             sx={{ width: 200 }}

@@ -4,6 +4,7 @@ import { Button, TextField } from '@mui/material';
 import axios from 'axios';
 import { useDispatch } from 'react-redux';
 import { setLogs } from '../slices/logSlice';
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
 function InputFields() {
 
@@ -15,7 +16,9 @@ function InputFields() {
     const [component, setComponent] = useState([]);
     console.log("Component: ", component);
 
-    const [timestamp, setTimestamp] = useState("");
+    const [startTime, setStartTime] = useState(null)
+    const [endTime, setEndTime] = useState(null)
+
     const [requestid, setRequestId] = useState("");
     const [host, setHost] = useState([]);
 
@@ -29,12 +32,14 @@ function InputFields() {
     };
 
     const fetchLogs = () => {
+
         axios.post(`http://localhost:8080/filter`, {
             level: level,
             component: component,
             host: host,
             request_id: makeArrayFromInput(requestid),
-            timestamp: makeArrayFromInput(timestamp),
+            startTime: startTime ? startTime.toISOString() : "",
+            endTime: endTime ? endTime.toISOString() : ""
         }, {
             params: {
                 page: 0,
@@ -45,7 +50,6 @@ function InputFields() {
             }
         }
         ).then((response) => {
-            console.log("Filter response =>>>> ", response)
 
             const result = response?.data?.entries?.map((item) => ({
                 id: item?.ID,
@@ -56,7 +60,6 @@ function InputFields() {
                 message: item?.Message,
                 requestid: item?.RequestID,
             }));
-            console.log("filtered data: ", result);
 
             dispatch(setLogs(result));
         }).catch((err) => {
@@ -68,48 +71,40 @@ function InputFields() {
         <div className='flex gap-2 flex-col items-center mt-2'>
             <div className='flex flex-col gap-5 md:flex-row'>
 
-                {/* <TextField
-                    id="filled-search"
-                    label="Timestamp"
-                    type="search"
-                    variant="filled"
-                    className='bg-white'
-                    value={timestamp}
-                    onChange={(e) => setTimestamp(e.target.value)}
+                <div className="flex gap-4">
+                    {/* Start Time */}
+                    <div>
+                        <h3 >Start Time</h3>
+                        <DateTimePicker
+                            format="YYYY-MM-DD HH:mm:ss"
+                            value={startTime}
+                            onChange={(val) => setStartTime(val)}
+                        />
+                    </div>
 
-                /> */}
-                <div className='flex flex-col gap-5 border'>
-                    <TextField
-                        id="filled-search"
-                        label="Start time"
-                        type="search"
-                        variant="filled"
-                        className='bg-white'
-                        value={timestamp}
-                        onChange={(e) => setTimestamp(e.target.value)}
+                    {/* End Time */}
+                    <div    >
+                        <h3>End Time</h3>
+                        <DateTimePicker
+                            format="YYYY-MM-DD HH:mm:ss"
+                            value={endTime}
+                            onChange={(val) => setEndTime(val)}
+                        />
+                    </div>
 
-                    />
-                    <TextField
-                        id="filled-search"
-                        label="End time"
-                        type="search"
-                        variant="filled"
-                        className='bg-white'
-                        value={timestamp}
-                        onChange={(e) => setTimestamp(e.target.value)}
-
-                    />
+                    <div className='mt-5'>
+                        <TextField
+                            id="filled-search"
+                            label="Request Id"
+                            type="search"
+                            variant="filled"
+                            className='bg-white h-fit'
+                            value={requestid}
+                            onChange={(e) => setRequestId(e.target.value)}
+                        />
+                    </div>
 
                 </div>
-                <TextField
-                    id="filled-search"
-                    label="Request Id"
-                    type="search"
-                    variant="filled"
-                    className='bg-white'
-                    value={requestid}
-                    onChange={(e) => setRequestId(e.target.value)}
-                />
 
             </div>
 
@@ -138,7 +133,6 @@ function InputFields() {
             <div className='flex gap-3'>
                 <Button variant="outlined" onClick={fetchLogs}>Search</Button>
             </div>
-
 
         </div>
     )

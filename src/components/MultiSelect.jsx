@@ -1,6 +1,7 @@
-import OutlinedInput from '@mui/material/OutlinedInput';
-import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
+import OutlinedInput from "@mui/material/OutlinedInput";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
+import PropTypes from "prop-types";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -14,21 +15,30 @@ const MenuProps = {
 };
 
 export default function MultiSelect({ options, onChange, value, label }) {
+
+    const arrValue = Array.isArray(value) ? value : [];
+
     return (
-        <div className='border border-gray-200 shadow-sm w-[220px] md:w-[200px]'>
+        <div className="border border-gray-200 shadow-sm w-[220px] md:w-[200px]">
             <Select
-                className='w-full'
+                className="w-full"
                 multiple
-                value={value}
-                onChange={onChange}
+                value={arrValue}
+                onChange={(e) => {
+                    const next = Array.isArray(e.target.value)
+                        ? e.target.value
+                        : [e.target.value];
+                    onChange(next);
+                }}
                 displayEmpty
                 MenuProps={MenuProps}
                 input={<OutlinedInput />}
                 renderValue={(selected) => {
-                    if (selected.length === 0) {
-                        return <span className="text-gray-400">{label}</span>; // placeholder here
+                    const sel = Array.isArray(selected) ? selected : [];
+                    if (sel.length === 0) {
+                        return <span className="text-gray-400">{label}</span>; // placeholder
                     }
-                    return selected.join(', ');
+                    return sel.join(", ");
                 }}
             >
                 {options.map((name) => (
@@ -40,3 +50,15 @@ export default function MultiSelect({ options, onChange, value, label }) {
         </div>
     );
 }
+
+MultiSelect.propTypes = {
+    options: PropTypes.arrayOf(PropTypes.string).isRequired,
+    onChange: PropTypes.func.isRequired,
+    value: PropTypes.array,
+    label: PropTypes.string,
+};
+
+MultiSelect.defaultProps = {
+    value: [],
+    label: "Select",
+};
